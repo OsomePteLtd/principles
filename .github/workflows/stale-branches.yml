@@ -1,0 +1,24 @@
+# Deletes branches with no commit in 30 days. Kept: main, master, release/*, develop, gh-pages,
+# protected branches, and any branch that is the head or base of an open PR.
+# Logic + inputs (days, dry_run, extra_protected_regex, max_delete, runner):
+# https://github.com/OsomePteLtd/actions/blob/master/.github/workflows/stale-branches.yml
+
+name: Delete stale branches
+
+on:
+  schedule:
+    - cron: '17 20 * * *' # daily 04:17 SGT (20:17 UTC)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  stale-branches:
+    permissions:
+      contents: write # delete branches
+      pull-requests: read # keep branches with an open PR
+    uses: OsomePteLtd/actions/.github/workflows/stale-branches.yml@master
+    with:
+      days: 30
+      dry_run: false
+      runner: ubuntu-latest # public repo: ARC runners are private-repo only
